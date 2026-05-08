@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications — CareerBridge{% endblock %}
+{% block page_title %}Your Notifications{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <p style="color: var(--text-secondary); margin: 0;">Stay updated with the latest jobs, hackathons, and courses posted by recruiters.</p>
+            </div>
+
+            <div class="glass-card p-0 overflow-hidden">
+                {% for notif in notifications %}
+                <a href="{% if notif.link %}{{ notif.link }}{% else %}#{% endif %}" class="notif-item {% if not notif.is_read %}notif-unread{% endif %}">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h5 class="notif-item-title" style="font-size: 16px; margin: 0;">
+                            {% if not notif.is_read %}
+                            <span style="width: 8px; height: 8px; background: var(--danger); border-radius: 50%; display: inline-block; margin-right: 8px;"></span>
+                            {% endif %}
+                            {{ notif.title }}
+                        </h5>
+                        <span class="notif-item-time" style="margin: 0;">{{ notif.created_at|date:"M d, Y" }} at {{ notif.created_at|date:"H:i" }}</span>
+                    </div>
+                    <p class="notif-item-msg" style="margin: 0; line-height: 1.6;">{{ notif.message }}</p>
+                </a>
+                {% empty %}
+                <div class="p-5 text-center">
+                    <div style="font-size: 48px; opacity: 0.2; margin-bottom: 20px;">
+                        <i class="far fa-bell-slash"></i>
+                    </div>
+                    <h5 style="color: var(--text-secondary);">No notifications yet</h5>
+                    <p style="color: var(--text-muted);">You'll see updates here when recruiters post new content.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

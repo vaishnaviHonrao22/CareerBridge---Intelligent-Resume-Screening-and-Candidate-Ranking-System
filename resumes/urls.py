@@ -1,0 +1,57 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path("", views.candidate_dashboard, name="candidate_dashboard"),
+    path("recruiter/", views.recruiter_dashboard, name="recruiter_dashboard"),
+    path("apply/<int:job_id>/", views.apply_job, name="apply_job"),
+    path("upload/", views.upload_resume, name="upload"),
+    path("api-upload-resume/", views.api_upload_resume, name="api_upload_resume"),
+    path("results/", views.results, name="results"),
+    path("manage-jobs/", views.manage_jobs, name="manage_jobs"),
+    path("recruiter/job-history/", views.recruiter_job_history, name="recruiter_job_history"),
+    path("job-details/<int:job_id>/", views.job_details, name="job_details"),
+    # Candidate Sub-sections
+    path("profile-strength/", views.profile_strength, name="profile_strength"),
+    path("dream-job-journey/", views.dream_job_journey, name="dream_job_journey"),
+    path("recommended-jobs/", views.recommended_jobs_view, name="recommended_jobs"),
+    path('hackathons/', views.hackathons_view, name='hackathons'),
+    path('hackathons/add/', views.add_hackathon, name='add_hackathon'),
+    path('hackathons/join/<int:hack_id>/', views.join_hackathon, name='join_hackathon'),
+    path('courses/', views.bridge_the_gap, name='bridge_the_gap'),
+    path('courses/add/', views.add_course, name='add_course'),
+    path('courses/enroll/<int:course_id>/', views.enroll_course, name='enroll_course'),
+    path("available-jobs/", views.available_jobs, name="available_jobs"),
+    path("streaks/", views.streaks_view, name="streaks_view"),
+    path("ats-builder/", views.ats_resume_builder, name="ats_resume_builder"),
+    path("shortlist/<int:id>/", views.toggle_shortlist, name="shortlist"),
+    path("shortlisted/", views.shortlisted, name="shortlisted"),
+    path("my-applications/", views.my_applications, name="my_applications"),
+    path("history/", views.history, name="history"),
+    path("accounts/login/", views.custom_login, name="login"),
+    path("accounts/logout/", views.custom_logout, name="logout"),
+    path("signup/", views.signup, name="signup"),
+    path("profile/", views.profile, name="profile"),
+    path("admin_dashboard/", views.admin_dashboard, name="admin_dashboard"),
+    path("resume-report/<int:resume_id>/", views.resume_report, name="resume_report"),
+    path("mock-interview/<int:resume_id>/", views.mock_interview, name="mock_interview"),
+    path("start-interview/", views.start_interview, name="start_interview"),
+    path("interview-chat/", views.interview_chat_api, name="interview_chat_api"),
+    path("download/<int:id>/", views.download_report, name="download_report"),
+    path(
+        "update_application/<int:app_id>/<str:status>/",
+        views.update_application_status,
+        name="update_application_status",
+    ),
+    path("toggle_job/<int:job_id>/", views.toggle_job_status, name="toggle_job_status"),
+    path("notifications/", views.all_notifications, name="all_notifications"),
+    path("mark-notifications-read/", views.mark_notifications_read, name="mark_notifications_read"),
+    
+    # Admin Management URLs
+    path("admin-dashboard/users/", views.admin_user_management if hasattr(views, 'admin_user_management') else views.admin_dashboard, name="admin_user_management"), # Placeholder if separate view created later
+    path("admin-dashboard/delete-user/<int:user_id>/", views.admin_delete_user, name="admin_delete_user"),
+    path("admin-dashboard/user-activity/<int:user_id>/", views.admin_user_activity, name="admin_user_activity"),
+    path("admin-dashboard/delete-job/<int:job_id>/", views.admin_delete_job, name="admin_delete_job"),
+    path("admin-dashboard/delete-application/<int:app_id>/", views.admin_delete_application, name="admin_delete_application"),
+    path("admin-dashboard/delete-resume/<int:resume_id>/", views.admin_delete_resume, name="admin_delete_resume"),
+]

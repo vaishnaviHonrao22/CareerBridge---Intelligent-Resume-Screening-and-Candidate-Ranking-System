@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}CareerBridge — My Streaks{% endblock %}
+{% block page_title %}Daily Login Streak{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="glass-card p-5" style="border-top: 4px solid var(--accent-1);">
+                <i class="fas fa-fire mb-4" style="font-size: 64px; color: var(--warning); filter: drop-shadow(0 0 20px rgba(251, 191, 36, 0.4));"></i>
+                <h3 style="font-weight: 800; margin-bottom: 8px;">You're on fire!</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 30px;">Log in every day to keep your streak alive and build consistency in your career journey.</p>
+                
+                <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border-subtle); border-radius: 20px; padding: 30px; display: inline-block;">
+                    <div style="font-size: 72px; font-weight: 900; line-height: 1; color: var(--accent-1); margin-bottom: 10px;">{{ streak }}</div>
+                    <div style="font-size: 14px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; letter-spacing: 2px;">Day Streak</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

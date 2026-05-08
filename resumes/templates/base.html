@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}CareerBridge — Smart Resume Screening{% endblock %}</title>
+    <meta name="description" content="Smart Resume Screening & Career Guidance Web Application">
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts — Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg-deep: #020617;
+            --bg-surface: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --bg-card-hover: rgba(30, 41, 59, 0.9);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-glow: rgba(14, 165, 233, 0.3);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-1: #0ea5e9;
+            --accent-2: #10b981;
+            --accent-gradient: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+            --accent-gradient-h: linear-gradient(90deg, #0ea5e9 0%, #10b981 100%);
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --sidebar-width: 260px;
+            --topbar-height: 70px;
+            --topbar-bg: rgba(2, 6, 23, 0.6);
+            --sidebar-bg: rgba(2, 6, 23, 0.98);
+        }
+
+        [data-theme="light"] {
+            --bg-deep: #f1f5f9;
+            --bg-surface: #ffffff;
+            --bg-card: #ffffff;
+            --bg-card-hover: #f8fafc;
+            --border-subtle: #cbd5e1;
+            --border-glow: rgba(14, 165, 233, 0.2);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --topbar-bg: rgba(255, 255, 255, 0.85);
+            --sidebar-bg: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background 0.3s, color 0.3s;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(102, 126, 234, 0.05) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(118, 75, 162, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--border-subtle);
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 1000;
+            transition: transform 0.3s ease, background 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            position: relative;
+            z-index: 1;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+        }
+
+        .brand-section {
+            padding: 32px 24px;
+            border-bottom: 1px solid var(--border-subtle);
+            margin-bottom: 8px;
+        }
+
+        .brand-section h4 {
+            font-weight: 800;
+            font-size: 20px;
+            letter-spacing: -0.5px;
+            margin: 0;
+            background: var(--accent-gradient-h);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-section p {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-list {
+            padding: 8px 12px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .nav-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            padding: 16px 14px 8px;
+            font-weight: 600;
+        }
+
+        .nav-link-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-bottom: 2px;
+        }
+
+        .nav-link-item:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+        }
+
+        .nav-link-item.active {
+            background: var(--accent-gradient);
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.25);
+        }
+
+        .nav-link-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .top-nav {
+            height: var(--topbar-height);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-subtle);
+            background: var(--topbar-bg);
+            backdrop-filter: blur(10px);
+            transition: background 0.3s;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .page-body {
+            padding: 32px;
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 24px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+
+        .glass-card:hover {
+            border-color: var(--accent-1);
+            background: var(--bg-card-hover);
+            transform: perspective(1000px) rotateX(1deg) rotateY(1deg) translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        .btn-accent {
+            background: var(--accent-gradient);
+            color: #fff;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            cursor: pointer;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-accent:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.5);
+            color: #fff;
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 24px;
+            transition: all 0.2s;
+            cursor: pointer;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--accent-1);
+            color: var(--accent-1);
+            background: rgba(102, 126, 234, 0.05);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInLeft {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+        }
+
+        .animate-in { animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-fade-left { animation: fadeInLeft 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-scale { animation: scaleIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        .animate-pulse { animation: pulse-glow 2s infinite; }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        .delay-5 { animation-delay: 0.5s; }
+
+        /* Enhanced Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px) scale(0.95);
+            transition: all 1s cubic-bezier(0.16, 1, 0.3, 1);
+            filter: blur(10px);
+            will-change: transform, opacity, filter;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0);
+        }
+
+        /* Hover interactions */
+        .hover-lift { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s; }
+        .hover-lift:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2) !important;
+        }
+
+        .hover-glow:hover {
+            border-color: var(--accent-1);
+            box-shadow: 0 0 20px rgba(14, 165, 233, 0.2);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            background: var(--bg-deep);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(14, 165, 233, 0.3);
+            border-radius: 10px;
+            border: 2px solid var(--bg-deep);
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(14, 165, 233, 0.5);
+        }
+
+        /* Scroll Progress Bar */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0%;
+            height: 3px;
+            background: var(--accent-gradient);
+            z-index: 2000;
+            transition: width 0.1s;
+        }
+
+        .alert {
+            border-radius: 16px;
+            border: 1px solid transparent;
+            padding: 16px 24px;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .alert-success {
+            background: rgba(52, 211, 153, 0.1);
+            color: var(--success);
+            border-color: rgba(52, 211, 153, 0.2);
+        }
+
+        .alert-danger {
+            background: rgba(248, 113, 113, 0.1);
+            color: var(--danger);
+            border-color: rgba(248, 113, 113, 0.2);
+        }
+
+        .theme-toggle {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 18px;
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--accent-1);
+            color: var(--accent-1);
+        }
+
+        .notif-bell-container {
+            position: relative;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+        
+        .notif-bell-container:hover {
+            border-color: var(--accent-1);
+            background: rgba(14, 165, 233, 0.05);
+            transform: translateY(-2px);
+        }
+        
+        .notif-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 4px;
+            background: var(--danger);
+            border: 2px solid var(--bg-deep);
+            border-radius: 50%;
+            color: white;
+            font-size: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.4);
+            z-index: 2;
+        }
+        
+        @keyframes bell-ring {
+            0% { transform: rotate(0); }
+            5% { transform: rotate(15deg); }
+            10% { transform: rotate(-15deg); }
+            15% { transform: rotate(10deg); }
+            20% { transform: rotate(-10deg); }
+            25% { transform: rotate(0); }
+            100% { transform: rotate(0); }
+        }
+        
+        .bell-animate {
+            animation: bell-ring 3s infinite;
+        }
+
+        /* Dropdown Animation */
+        .dropdown-menu {
+            transform-origin: top right;
+            animation: dropdownScaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 1050; /* Ensure it stays above everything */
+        }
+
+        @keyframes dropdownScaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .notif-item {
+            display: block;
+            padding: 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            text-decoration: none !important;
+            color: inherit !important;
+            transition: all 0.2s;
+        }
+        
+        .notif-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .notif-unread {
+            background: rgba(14, 165, 233, 0.05) !important;
+            border-left: 3px solid var(--accent-1);
+        }
+
+        .notif-item-title {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 4px;
+        }
+
+        .notif-item-msg {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .notif-item-time {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-top: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand-section">
+                <h4><i class="fas fa-bridge-water"></i> CareerBridge</h4>
+                <p>Smart Resume Guidance</p>
+            </div>
+
+            <nav class="nav-list">
+                <div class="nav-label">Main</div>
+                {% if user.is_authenticated %}
+                {% if user.profile.role == 'candidate' %}
+                <a href="{% url 'candidate_dashboard' %}"
+                    class="nav-link-item {% if request.resolver_match.url_name == 'candidate_dashboard' %}active{% endif %}">
+                    <i class="fas fa-gauge-high"></i> My Dashboard
+                </a>
+
+                <a href="{% url 'profile_strength' %}"
+                    class="nav-link-item {% if request.resolver_match.url_name == 'profile_strength' %}active{% endif %}">
+                    <i class="fas fa-circle-user"></i> Profile Strength
+                </a>
+                <a href="{% url 'dream_job_journey' %}"
+                    class="nav-link-item {% if request.resolver_match.url_name == 'dream_job_journey' %}active{% endif %}">
+                    <i class="fas fa-bullseye"></i> Dream Job Path
+                </a>
+                <a href="{% url 'recommended_jobs' %}"
+                    class="nav-link-item {% if request.resolver_match.url_name == 'recommended_jobs' %}active{% endif %}">
+                    <i class="fas fa-briefcase"></i> Profile Based Jobs
+                </a>
+                <a href="{% url 'available_jobs' %}"
+                    class="nav-link-item {% if request.resolver_match.url_name == 'available_jobs' %}active{% endif %}">
+                    <i class="fas fa-list-check"></i> Resume Based Jobs
+                </a>
+                <a href="{% url 'start_interview' %}"
+                    class="nav-link-item {% if request.resolver_match.url_name == 'start_interview' or request.resolver_match.url_name == 'mock_interview' %}active{% endif %}">
+                    <i class="fas fa-microphone-lines"></i> AI Mock Interview
+                </a>
+
+                <a href="{% url 'history' %}"
+                    class="nav-link-item {% if request.resolver_match.url_name == 'history' %}active{% endif %}">
+                    <i class="fas fa-folder-open"></i> Career History
+                </a>
+                {% elif user.profile.role == 'recruiter' %}
+                <a href="{% url 'recruiter_dashboard' %}" class="nav-link-item {% if request.resolver_match.url_name == 'recruiter_dashboard' %}active{% endif %}">
+                    <i class="fas fa-chart-line"></i> Recruiter Hub
+                </a>
+                <a href="{% url 'manage_jobs' %}" class="nav-link-item {% if request.resolver_match.url_name == 'manage_jobs' %}active{% endif %}">
+                    <i class="fas fa-briefcase"></i> Manage Active Jobs
+                </a>
+                <a href="{% url 'shortlisted' %}" class="nav-link-item {% if request.resolver_match.url_name == 'shortlisted' %}active{% endif %}">
+                    <i class="fas fa-star"></i> Shortlisted Candidates
+                </a>
+                <a href="{% url 'recruiter_job_history' %}" class="nav-link-item {% if request.resolver_match.url_name == 'recruiter_job_history' %}active{% endif %}">
+                    <i class="fas fa-clock-rotate-left"></i> Job History
+                </a>
+                <a href="{% url 'results' %}" class="nav-link-item {% if request.resolver_match.url_name == 'results' %}active{% endif %}">
+                    <i class="fas fa-users"></i> Search Talents
+                </a>
+                {% endif %}
+
+                <div class="nav-label">Upskilling</div>
+                <a href="{% url 'bridge_the_gap' %}"
+                    class="nav-link-item {% if request.resolver_match.url_name == 'bridge_the_gap' %}active{% endif %}">
+                    <i class="fas fa-graduation-cap"></i> Explore Courses
+                </a>
+                <a href="{% url 'hackathons' %}"
+                    class="nav-link-item {% if request.resolver_match.url_name == 'hackathons' %}active{% endif %}">
+                    <i class="fas fa-trophy"></i> Hackathons
+                </a>
+
+                {% if user.is_superuser or user.profile.role == 'admin' %}
+                <div class="nav-label">Admin Panel</div>
+                <a href="{% url 'admin_dashboard' %}" class="nav-link-item {% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}">
+                    <i class="fas fa-chart-pie"></i> Dashboard Home
+                </a>
+                <a href="{% url 'admin_dashboard' %}#admin-applications" class="nav-link-item">
+                    <i class="fas fa-file-invoice"></i> Recent Applications
+                </a>
+                <a href="{% url 'admin_dashboard' %}#admin-stats" class="nav-link-item">
+                    <i class="fas fa-chart-simple"></i> Platform Stats
+                </a>
+                <a href="{% url 'admin_dashboard' %}#admin-jobs" class="nav-link-item">
+                    <i class="fas fa-briefcase"></i> Manage Jobs
+                </a>
+                <a href="{% url 'admin_dashboard' %}#admin-users" class="nav-link-item">
+                    <i class="fas fa-users-gear"></i> User Management
+                </a>
+                {% endif %}
+
+                <div class="nav-label">Settings</div>
+                <a href="{% url 'profile' %}" class="nav-link-item">
+                    <i class="fas fa-user-gear"></i> My Profile
+                </a>
+                <a href="{% url 'logout' %}" class="nav-link-item text-danger">
+                    <i class="fas fa-right-from-bracket"></i> Logout
+                </a>
+                {% else %}
+                <a href="{% url 'login' %}" class="nav-link-item">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </a>
+                <a href="{% url 'signup' %}" class="nav-link-item">
+                    <i class="fas fa-user-plus"></i> Join CareerBridge
+                </a>
+                {% endif %}
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-nav">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                    <button class="btn d-lg-none" onclick="document.getElementById('sidebar').classList.toggle('show')"
+                        style="color: var(--text-primary);">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div style="font-weight: 600; font-size: 18px;">
+                        {% block page_title %}Dashboard{% endblock %}
+                    </div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <!-- Theme Toggle -->
+                    <button class="theme-toggle" id="themeToggle" title="Toggle Dark/Light Mode">
+                        <i class="fas fa-moon"></i>
+                    </button>
+
+                    {% if user.is_authenticated and user.profile.role == 'candidate' %}
+                    <div class="dropdown">
+                        <div id="streakDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer; display: flex; align-items: center; gap: 6px; background: rgba(251, 191, 36, 0.1); padding: 4px 12px; border-radius: 20px; color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.2); transition: all 0.2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='translateY(0)'">
+                            <i class="fas fa-fire"></i>
+                            <span style="font-weight: 800; font-size: 13px;">{{ user.profile.streak_count }}</span>
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end glass-card p-0 mt-3" aria-labelledby="streakDropdown" style="width: 250px; border: 1px solid var(--border-subtle); overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+                            <li class="p-4 text-center" style="background: linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, transparent 100%);">
+                                <div style="font-size: 40px; margin-bottom: 15px; filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.4));">🔥</div>
+                                <h5 style="font-weight: 800; margin-bottom: 5px;">{{ user.profile.streak_count }} Day Streak!</h5>
+                                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 20px;">You're on fire! Keep applying and learning to grow your streak.</p>
+                                <div style="height: 6px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; margin-bottom: 10px;">
+                                    <div style="width: {% widthratio user.profile.streak_count 30 100 %}%; height: 100%; background: var(--warning); box-shadow: 0 0 10px var(--warning);"></div>
+                                </div>
+                                <div style="font-size: 11px; color: var(--text-muted);">Next Reward: 30 Days</div>
+                            </li>
+                            <li class="p-2 text-center" style="background: rgba(255,255,255,0.02);">
+                                <a href="{% url 'streaks_view' %}" class="btn-ghost w-100" style="font-size: 12px; padding: 4px;">View Details</a>
+                            </li>
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-none d-sm-block dropdown">
+                        <div class="notif-bell-container" id="notifDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="far fa-bell {% if unread_count > 0 %}bell-animate{% endif %}" style="font-size: 18px; color: var(--text-secondary);"></i>
+                            {% if unread_count > 0 %}
+                            <span class="notif-badge">
+                                {{ unread_count }}
+                            </span>
+                            {% endif %}
+                        </div>
+                        <ul class="dropdown-menu dropdown-menu-end glass-card p-0 mt-3" aria-labelledby="notifDropdown" style="width: 300px; border: 1px solid var(--border-subtle); overflow: hidden; box-shadow: 0 10px 40px rgba(0,0,0,0.3);">
+                            <li class="p-3 border-bottom border-secondary-subtle d-flex justify-content-between align-items-center" style="background: rgba(255,255,255,0.02);">
+                                <span style="font-weight: 700; font-size: 14px;">Notifications</span>
+                                <span class="badge bg-danger" style="font-size: 10px;">{{ unread_count }} New</span>
+                            </li>
+                            <div style="max-height: 350px; overflow-y: auto;">
+                                {% for notif in recent_notifications %}
+                                <a href="{% if notif.link %}{{ notif.link }}{% else %}#{% endif %}" class="dropdown-item notif-item {% if not notif.is_read %}notif-unread{% endif %}">
+                                    <div class="notif-item-title">{{ notif.title }}</div>
+                                    <div class="notif-item-msg">{{ notif.message|truncatechars:80 }}</div>
+                                    <div class="notif-item-time">{{ notif.created_at|timesince }} ago</div>
+                                </a>
+                                {% empty %}
+                                <li class="p-4 text-center">
+                                    <i class="far fa-bell-slash mb-2 d-block" style="font-size: 24px; opacity: 0.3;"></i>
+                                    <span style="font-size: 13px; color: var(--text-muted);">No notifications yet</span>
+                                </li>
+                                {% endfor %}
+                            </div>
+                            <li class="p-2 text-center" style="background: rgba(255,255,255,0.02);">
+                                <a href="{% url 'all_notifications' %}" class="btn-ghost w-100" style="font-size: 12px; padding: 4px;">View All</a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div style="width: 1px; height: 24px; background: var(--border-subtle);"></div>
+
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="text-align: right;" class="d-none d-sm-block">
+                            <div style="font-size: 13px; font-weight: 700;">{{ user.username }}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">{{ user.profile.role|title }}</div>
+                        </div>
+                        <div
+                            style="width: 40px; height: 40px; border-radius: 12px; background: var(--accent-gradient); display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff;">
+                            {{ user.username|make_list|first|upper }}
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="page-body">
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} animate-in">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Theme Management
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        const icon = themeToggle.querySelector('i');
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        body.setAttribute('data-theme', savedTheme);
+        updateIcon(savedTheme);
+
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateIcon(newTheme);
+        });
+
+        function updateIcon(theme) {
+            if (theme === 'light') {
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        }
+
+        // Notification Management
+        const notifDropdownEl = document.getElementById('notifDropdown');
+        if (notifDropdownEl) {
+            notifDropdownEl.addEventListener('show.bs.dropdown', function () {
+                fetch("{% url 'mark_notifications_read' %}", {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': "{{ csrf_token }}",
+                        'Content-Type': 'application/json'
+                    }
+                }).then(response => {
+                    if (response.ok) {
+                        // Clear the main bell badge
+                        const mainBadge = document.querySelector('.notif-badge');
+                        if (mainBadge) mainBadge.style.display = 'none';
+                        
+                        // Clear the badge inside the dropdown header
+                        const headerBadge = document.querySelector('.dropdown-menu .badge.bg-danger');
+                        if (headerBadge) {
+                            headerBadge.textContent = '0 New';
+                            headerBadge.classList.replace('bg-danger', 'bg-secondary');
+                        }
+
+                        const bell = document.querySelector('.fa-bell');
+                        if (bell) bell.classList.remove('bell-animate');
+                    }
+                });
+            });
+        }
+        // Count-Up Animation Implementation
+        const countUp = () => {
+            const counters = document.querySelectorAll('.count-up');
+            const speed = 500; // Increased from 200 to slow it down
+
+            counters.forEach(counter => {
+                const animate = () => {
+                    const target = +counter.getAttribute('data-target');
+                    const count = +counter.innerText.replace('%', '').replace('+', '');
+                    const inc = target / speed;
+
+                    if (count < target) {
+                        counter.innerText = Math.ceil(count + inc) + (counter.innerText.includes('%') ? '%' : '');
+                        setTimeout(animate, 1);
+                    } else {
+                        counter.innerText = target + (counter.innerText.includes('%') ? '%' : '');
+                    }
+                };
+
+                // Trigger animation only once
+                const observer = new IntersectionObserver((entries) => {
+                    if (entries[0].isIntersecting && !counter.classList.contains('counted')) {
+                        counter.classList.add('counted');
+                        animate();
+                    }
+                }, { threshold: 1 });
+
+                observer.observe(counter);
+            });
+        };
+
+        // Scroll Progress Implementation
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("scrollProgress").style.width = scrolled + "%";
+        });
+
+        // Scroll Reveal Implementation
+        const reveal = () => {
+            const reveals = document.querySelectorAll('.reveal');
+            for (let i = 0; i < reveals.length; i++) {
+                const windowHeight = window.innerHeight;
+                const revealTop = reveals[i].getBoundingClientRect().top;
+                const revealPoint = 150;
+                if (revealTop < windowHeight - revealPoint) {
+                    reveals[i].classList.add('active');
+                }
+            }
+        };
+
+        window.addEventListener('scroll', reveal);
+        window.addEventListener('load', () => {
+            reveal();
+            countUp();
+        });
+    </script>
+
+</body>
+
+</html>

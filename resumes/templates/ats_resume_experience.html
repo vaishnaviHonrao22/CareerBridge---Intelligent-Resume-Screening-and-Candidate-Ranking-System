@@ -1,0 +1,64 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Helvetica', 'Arial', sans-serif; background-color: #1a1a2e; color: #e2e8f0; line-height: 1.6; margin: 40px; }
+        .header { margin-bottom: 25px; }
+        .name { font-size: 26px; font-weight: 800; color: #ffffff; margin-bottom: 5px; }
+        .contact { font-size: 12px; color: #94a3b8; border-bottom: 1px solid #475569; padding-bottom: 10px; }
+        .section-title { font-size: 14px; font-weight: 900; text-transform: uppercase; border-bottom: 2px solid #38bdf8; margin-top: 25px; margin-bottom: 12px; padding-bottom: 3px; color: #38bdf8; }
+        .summary { font-size: 13px; font-style: italic; margin-bottom: 15px; color: #cbd5e1; }
+        ul { padding-left: 22px; margin: 0; color: #cbd5e1; }
+        li { font-size: 13px; margin-bottom: 6px; }
+        .skills-list { font-size: 12px; color: #94a3b8; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="name">{{ name }}</div>
+        <div class="contact">{{ email }} | {{ phone|default:"Contact not provided" }}</div>
+    </div>
+
+    <div class="section-title">Professional Experience</div>
+    <ul>
+        {% for bullet in experience_bullets %}
+            <li>{{ bullet }}</li>
+        {% endfor %}
+    </ul>
+
+    <div class="section-title">Professional Summary</div>
+    <div class="summary">{{ summary }}</div>
+
+    <div class="section-title">Key Projects & Achievements</div>
+    <ul>
+        {% for proj in projects %}
+            <li>
+                <strong>{{ proj.title }}</strong> - {{ proj.description }}
+                {% if proj.tech %}<br><small>Stack: {{ proj.tech }}</small>{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+
+    <div class="section-title">Technical Proficiency</div>
+    <div class="skills-list">
+        <strong>Relevant Skills:</strong> {% for skill in skills %}{{ skill|title }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    </div>
+
+    <div class="section-title">Academic Background</div>
+    <div style="font-size: 13px;">
+        <strong>{{ edu_details.degree }}</strong><br>
+        {{ edu_details.university }} | {{ edu_details.year }}
+        {% if edu_details.cgpa %}<br>Score/CGPA: {{ edu_details.cgpa }}{% endif %}
+    </div>
+
+    {% if certifications %}
+    <div class="section-title">Certifications</div>
+    <ul>
+        {% for cert in certifications %}
+            <li>{{ cert }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</body>
+</html>

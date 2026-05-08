@@ -1,0 +1,395 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard — CareerBridge{% endblock %}
+{% block page_title %}Admin Control Panel{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <style>
+        .stat-card-link {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: block;
+        }
+        .stat-card-link:hover .stat-card {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+            border-color: var(--accent-1);
+        }
+    </style>
+
+    <!-- 6 STAT CARDS -->
+    <div id="admin-overview" class="row g-3 mb-4">
+        <div class="col-xl-2 col-md-4 col-6 delay-1">
+            <a href="#admin-applications" class="stat-card-link" style="text-decoration: none; color: inherit;">
+                <div class="glass-card stat-card h-100 hover-lift">
+                    <div class="stat-icon" style="background: rgba(102, 126, 234, 0.1); color: var(--accent-1);"><i class="fas fa-file-lines"></i></div>
+                    <div class="stat-value count-up" data-target="{{ total_resumes }}">0</div>
+                    <p class="stat-label">Total Resumes</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 delay-2">
+            <a href="#admin-users" class="stat-card-link" style="text-decoration: none; color: inherit;">
+                <div class="glass-card stat-card h-100 hover-lift">
+                    <div class="stat-icon" style="background: rgba(96, 165, 250, 0.1); color: #60a5fa;"><i class="fas fa-users"></i></div>
+                    <div class="stat-value count-up" data-target="{{ total_candidates }}">0</div>
+                    <p class="stat-label">Candidates</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 delay-3">
+            <div class="glass-card stat-card h-100 hover-lift">
+                <div class="stat-icon" style="background: rgba(52, 211, 153, 0.1); color: var(--success);"><i class="fas fa-chart-line"></i></div>
+                <div class="stat-value count-up" data-target="{{ avg_score }}">0%</div>
+                <p class="stat-label">Avg Score</p>
+            </div>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 delay-4">
+            <a href="#admin-stats" class="stat-card-link" style="text-decoration: none; color: inherit;">
+                <div class="glass-card stat-card h-100 hover-lift">
+                    <div class="stat-icon" style="background: rgba(251, 191, 36, 0.1); color: var(--warning);"><i class="fas fa-star"></i></div>
+                    <div class="stat-value count-up" data-target="{{ shortlisted_count }}">0</div>
+                    <p class="stat-label">Shortlisted</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 delay-5">
+            <a href="#admin-jobs" class="stat-card-link" style="text-decoration: none; color: inherit;">
+                <div class="glass-card stat-card h-100 hover-lift">
+                    <div class="stat-icon" style="background: rgba(167, 139, 250, 0.1); color: #a78bfa;"><i class="fas fa-briefcase"></i></div>
+                    <div class="stat-value count-up" data-target="{{ total_jobs }}">0</div>
+                    <p class="stat-label">Active Jobs</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-xl-2 col-md-4 col-6 delay-6">
+            <a href="#admin-stats" class="stat-card-link" style="text-decoration: none; color: inherit;">
+                <div class="glass-card stat-card h-100 hover-lift">
+                    <div class="stat-icon" style="background: rgba(52, 211, 153, 0.1); color: var(--success);"><i class="fas fa-user-check"></i></div>
+                    <div class="stat-value count-up" data-target="{{ total_hired }}">0</div>
+                    <p class="stat-label">Hired</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- ROW: Charts -->
+    <div class="row g-4 mb-4 reveal">
+        <div class="col-lg-5">
+            <div class="glass-card h-100">
+                <h5 style="font-weight: 700; margin-bottom: 20px;">Applicant Match Overview</h5>
+                <div style="position: relative; max-width: 220px; margin: 0 auto;">
+                    <canvas id="matchDonut" height="220"></canvas>
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); text-align: center;">
+                        <div style="font-size: 24px; font-weight: 800;">{{ total_resumes }}</div>
+                        <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Total</div>
+                    </div>
+                </div>
+                <div class="row mt-4" style="font-size: 12px;">
+                    <div class="col-6 mb-2 d-flex align-items-center gap-2">
+                        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></span>
+                        High (80-100%): <strong>{{ high_match }}</strong>
+                    </div>
+                    <div class="col-6 mb-2 d-flex align-items-center gap-2">
+                        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-1);"></span>
+                        Good (60-80%): <strong>{{ good_match }}</strong>
+                    </div>
+                    <div class="col-6 d-flex align-items-center gap-2">
+                        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--warning);"></span>
+                        Avg (40-60%): <strong>{{ avg_match }}</strong>
+                    </div>
+                    <div class="col-6 d-flex align-items-center gap-2">
+                        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--danger);"></span>
+                        Low (0-40%): <strong>{{ low_match }}</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="glass-card h-100">
+                <h5 style="font-weight: 700; margin-bottom: 24px;">Top Skills Across Platform</h5>
+                {% for skill_name, skill_count in top_skills %}
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between mb-1">
+                        <span style="font-size: 13px; font-weight: 500;">{{ skill_name }}</span>
+                        <span style="font-size: 13px; font-weight: 700; color: var(--accent-1);">{{ skill_count }}</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar" style="width: {% widthratio skill_count top_skills.0.1 100 %}%;"></div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-center text-muted py-5">No skill data available yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ROW: Recent Applications & Pipeline -->
+    <div id="admin-applications" class="row g-4 mb-4 reveal">
+        <div class="col-lg-8">
+            <div class="glass-card hover-glow">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 style="font-weight: 700; margin: 0;">Recent Applications</h5>
+                    <a href="{% url 'results' %}" class="btn-ghost" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">View All</a>
+                </div>
+                <div class="table-responsive">
+                    <!-- ... table ... -->
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Job</th>
+                                <th>Score</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_applications %}
+                            <tr>
+                                <td>
+                                    <div style="font-weight: 600;">{{ app.candidate.get_full_name|default:app.candidate.username }}</div>
+                                    <div style="font-size: 11px; color: var(--text-muted);">{{ app.candidate.email }}</div>
+                                </td>
+                                <td style="font-size: 13px;">{{ app.job.title|truncatechars:25 }}</td>
+                                <td>
+                                    <span style="font-weight: 700; color: {% if app.match_score >= 70 %}var(--success){% elif app.match_score >= 40 %}var(--warning){% else %}var(--danger){% endif %};">
+                                        {{ app.match_score|floatformat:0 }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge {% if app.status == 'hired' %}bg-success{% elif app.status == 'shortlisted' %}bg-warning{% elif app.status == 'rejected' %}bg-danger{% else %}bg-primary{% endif %}" style="font-size: 10px;">
+                                        {{ app.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'admin_delete_application' app.id %}" class="btn-ghost text-danger" style="padding: 4px 8px;" onclick="return confirm('Remove this application? Candidate will be notified.')">
+                                        <i class="fas fa-trash-can"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="glass-card h-100 text-center">
+                <h5 style="font-weight: 700; margin-bottom: 24px;">User Breakdown</h5>
+                <canvas id="userChart" height="200"></canvas>
+                <div class="mt-4 d-flex justify-content-center gap-4" style="font-size: 12px;">
+                    <div><i class="fas fa-circle me-1" style="color: #60a5fa;"></i> Candidates: <strong>{{ total_candidates }}</strong></div>
+                    <div><i class="fas fa-circle me-1" style="color: #a78bfa;"></i> Recruiters: <strong>{{ total_recruiters }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ROW: Advanced Charts -->
+    <div id="admin-stats" class="row g-4 mb-4 reveal">
+        <!-- Application Status Distribution -->
+        <div class="col-lg-6">
+            <div class="glass-card h-100">
+                <h5 style="font-weight: 700; margin-bottom: 24px;">Application Status Breakdown</h5>
+                <canvas id="applicationChart" height="200"></canvas>
+            </div>
+        </div>
+        <!-- Platform Activity (Recruiter & Candidate Content) -->
+        <div class="col-lg-6">
+            <div class="glass-card h-100">
+                <h5 style="font-weight: 700; margin-bottom: 24px;">Platform Content Activity</h5>
+                <canvas id="activityChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- ALL JOBS TABLE -->
+    <div id="admin-jobs" class="glass-card animate-in delay-3 hover-glow">
+        <h5 style="font-weight: 700; margin-bottom: 24px;">All Job Postings</h5>
+        <div class="table-responsive reveal">
+            <!-- ... table ... -->
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Company</th>
+                        <th>Recruiter</th>
+                        <th>Applicants</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in all_jobs %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ job.title }}</td>
+                        <td style="color: var(--text-secondary);">{{ job.company }}</td>
+                        <td>{{ job.recruiter.username }}</td>
+                        <td><span class="badge bg-primary">{{ job.applicant_count }}</span></td>
+                        <td>
+                            <span class="badge {% if job.status == 'active' %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ job.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'admin_delete_job' job.id %}" class="btn-ghost text-danger" title="Remove Job" onclick="return confirm('Remove this job? Recruiter will be notified.')">
+                                    <i class="fas fa-trash-can"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- USER MANAGEMENT SECTION -->
+    <div id="admin-users" class="glass-card mt-4 animate-in delay-4 hover-glow reveal">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 style="font-weight: 700; margin: 0;">User Management</h5>
+            <span class="badge bg-primary animate-pulse">{{ all_users|length }} Users</span>
+        </div>
+        <div class="table-responsive">
+            <!-- ... table ... -->
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in all_users %}
+                    <tr>
+                        <td>
+                            <div style="font-weight: 600;">{{ u.get_full_name|default:u.username }}</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">{{ u.email }}</div>
+                        </td>
+                        <td>
+                            <span class="badge {% if u.profile.role == 'recruiter' %}bg-purple{% else %}bg-blue{% endif %}" style="font-size: 10px;">
+                                {{ u.profile.get_role_display }}
+                            </span>
+                        </td>
+                        <td style="font-size: 12px; color: var(--text-secondary);">{{ u.date_joined|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                <a href="{% url 'admin_user_activity' u.id %}" class="btn-ghost" title="View Activity">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'admin_delete_user' u.id %}" class="btn-ghost text-danger" title="Delete User" onclick="return confirm('Are you sure you want to PERMANENTLY delete this user?')">
+                                    <i class="fas fa-user-xmark"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Match Distribution Chart
+    new Chart(document.getElementById('matchDonut'), {
+        type: 'doughnut',
+        data: {
+            labels: ['High', 'Good', 'Avg', 'Low'],
+            datasets: [{
+                data: [{{ high_match }}, {{ good_match }}, {{ avg_match }}, {{ low_match }}],
+                backgroundColor: ['#34d399', '#667eea', '#fbbf24', '#f87171'],
+                borderWidth: 0,
+                borderRadius: 4,
+                spacing: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '75%',
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // User Breakdown Chart
+    new Chart(document.getElementById('userChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Candidates', 'Recruiters'],
+            datasets: [{
+                data: [{{ total_candidates }}, {{ total_recruiters }}],
+                backgroundColor: ['#60a5fa', '#a78bfa'],
+                borderWidth: 0,
+                borderRadius: 4,
+                spacing: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '70%',
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    const rawChartData = {{ chart_data|safe }};
+
+    // Application Status Chart
+    new Chart(document.getElementById('applicationChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Shortlisted', 'Hired', 'Rejected'],
+            datasets: [{
+                data: JSON.parse(rawChartData.applications),
+                backgroundColor: ['#fbbf24', '#60a5fa', '#34d399', '#f87171'],
+                borderWidth: 0,
+                borderRadius: 4,
+                spacing: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '60%',
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#8888a8', padding: 20 } }
+            }
+        }
+    });
+
+    // Platform Activity Chart
+    new Chart(document.getElementById('activityChart'), {
+        type: 'bar',
+        data: {
+            labels: ['Resumes', 'Jobs', 'Hackathons', 'Courses'],
+            datasets: [{
+                label: 'Total Count',
+                data: JSON.parse(rawChartData.activity),
+                backgroundColor: ['#667eea', '#34d399', '#fbbf24', '#a78bfa'],
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: 'rgba(255,255,255,0.05)' },
+                    ticks: { color: '#8888a8', stepSize: 1 }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#8888a8' }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

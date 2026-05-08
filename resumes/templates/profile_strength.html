@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load resumes_extras %}
+
+{% block title %}CareerBridge — Profile Strength{% endblock %}
+{% block page_title %}Profile Strength{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="glass-card text-center p-5">
+                <h4 style="font-weight: 700; margin-bottom: 24px;">Your Profile Strength</h4>
+                <div style="position: relative; width: 180px; height: 180px; margin: 0 auto 30px;">
+                    <svg viewBox="0 0 140 140" style="transform: rotate(-90deg); width: 100%; height: 100%;">
+                        <circle cx="70" cy="70" r="60" fill="transparent" stroke="rgba(255,255,255,0.05)" stroke-width="12"></circle>
+                        <circle cx="70" cy="70" r="60" fill="transparent" stroke="var(--accent-1)" stroke-width="12" 
+                                stroke-dasharray="377" 
+                                stroke-dashoffset="{{ completeness|percentage_offset:377 }}"
+                                stroke-linecap="round" style="transition: stroke-dashoffset 1.5s ease-out;"></circle>
+                    </svg>
+                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                        <div style="font-size: 32px; font-weight: 900;">{{ completeness }}%</div>
+                    </div>
+                </div>
+                <span class="badge {% if strength == 'Strong' %}bg-success{% elif strength == 'Average' %}bg-warning{% else %}bg-danger{% endif %}" style="padding: 10px 24px; font-size: 14px;">
+                    {{ strength }} Profile
+                </span>
+                
+                <hr style="border-color: var(--border-subtle); margin: 30px 0;">
+                
+                <div class="text-start">
+                    <h6 style="font-weight: 600; color: var(--text-secondary); margin-bottom: 16px;">How to improve:</h6>
+                    <ul style="color: var(--text-muted); font-size: 14px; line-height: 1.8;">
+                        {% if completeness < 100 %}
+                            <li>Upload a newer version of your resume</li>
+                            <li>Fill out your missing profile information (bio, phone)</li>
+                            <li>Set a Target Dream Job</li>
+                        {% else %}
+                            <li style="color: var(--success);"><i class="fas fa-check-circle me-2"></i> Your profile is complete! Keep applying to jobs.</li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

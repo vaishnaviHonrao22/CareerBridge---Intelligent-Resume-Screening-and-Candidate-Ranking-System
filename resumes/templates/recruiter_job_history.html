@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Job History — CareerBridge Recruiter{% endblock %}
+{% block page_title %}Job History (Closed Roles){% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <!-- Header Summary -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="glass-card p-4 d-flex align-items-center gap-3">
+                <div class="icon-box-sm bg-warning-soft">
+                    <i class="fas fa-archive text-warning"></i>
+                </div>
+                <div>
+                    <div class="text-muted small">Total Archived Jobs</div>
+                    <div class="fs-4 fw-bold">{{ jobs.count }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Jobs Table -->
+    <div class="glass-card overflow-hidden">
+        <div class="p-4 border-bottom d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">Archived Job Postings</h5>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-surface">
+                    <tr>
+                        <th class="ps-4">Job Title</th>
+                        <th>Applications</th>
+                        <th>Posted Date</th>
+                        <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="fw-bold">{{ job.title }}</div>
+                            <div class="text-muted small">{{ job.location }} • Exp: {{ job.experience_required }} yrs</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-soft-primary text-primary px-3">
+                                <i class="fas fa-users me-1"></i> {{ job.applications.count }}
+                            </span>
+                        </td>
+                        <td>{{ job.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <span class="badge bg-danger-soft text-danger">
+                                <i class="fas fa-circle-xmark me-1"></i> Closed
+                            </span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{% url 'toggle_job_status' job.id %}" class="btn-ghost text-success" title="Re-open Job">
+                                    <i class="fas fa-rotate-left"></i>
+                                </a>
+                                <a href="{% url 'manage_jobs' %}" class="btn-ghost" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="py-5 text-center">
+                            <div class="py-4">
+                                <i class="fas fa-history text-muted mb-3" style="font-size: 3rem;"></i>
+                                <h5 class="text-muted">No archived jobs found</h5>
+                                <p class="text-muted small">When you close a job, it will appear here.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

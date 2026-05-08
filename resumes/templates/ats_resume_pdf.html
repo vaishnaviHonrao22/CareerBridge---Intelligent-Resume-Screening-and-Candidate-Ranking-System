@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>ATS Resume</title>
+    <style>
+        @page { size: a4 portrait; margin: 2cm; }
+        body { font-family: Helvetica, Arial, sans-serif; font-size: 11pt; color: #333; line-height: 1.5; }
+        h1 { font-size: 24pt; text-align: center; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px; color: #000; }
+        .contact-info { text-align: center; font-size: 10pt; margin-bottom: 20px; color: #555; border-bottom: 1px solid #000; padding-bottom: 10px; }
+        h2 { font-size: 14pt; color: #000; border-bottom: 1px solid #ccc; padding-bottom: 3px; margin-top: 15px; margin-bottom: 10px; text-transform: uppercase; }
+        p { margin-bottom: 10px; }
+        ul { margin-top: 0; padding-left: 20px; margin-bottom: 10px; }
+        li { margin-bottom: 5px; }
+        .skills-list { font-weight: bold; }
+    </style>
+</head>
+<body>
+    <h1>{{ name }}</h1>
+    <div class="contact-info">
+        {{ email }} | {{ phone|default:"Phone not provided" }}
+    </div>
+
+    <h2>Professional Summary</h2>
+    <p>{{ summary }}</p>
+
+    <h2>Core Competencies</h2>
+    <p class="skills-list">
+        {% for skill in skills %}{{ skill|title }}{% if not forloop.last %} • {% endif %}{% endfor %}
+    </p>
+
+    <h2>Professional Experience</h2>
+    <p><strong>Professional Roles</strong></p>
+    <ul>
+        {% for bullet in experience_bullets %}
+            <li>{{ bullet }}</li>
+        {% empty %}
+            <li>Experience details being compiled.</li>
+        {% endfor %}
+    </ul>
+
+    <h2>Education</h2>
+    <p>{{ education }}</p>
+
+    {% if certifications %}
+    <h2>Certifications</h2>
+    <ul>
+        {% for cert in certifications %}
+            <li>{{ cert }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if projects %}
+    <h2>Projects</h2>
+    <ul>
+        {% for proj in projects %}
+            <li>{{ proj }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</body>
+</html>

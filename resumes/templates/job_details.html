@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CareerBridge — {{ job.title }} at {{ job.company }}{% endblock %}
+{% block page_title %}Job Opportunity{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="row g-4">
+        <!-- LEFT: Job Details -->
+        <div class="col-lg-8">
+            <div class="glass-card h-100 p-5">
+                <div class="d-flex align-items-center gap-4 mb-5">
+                    <div style="width: 80px; height: 80px; background: var(--accent-gradient); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #fff; font-size: 32px; box-shadow: 0 10px 20px rgba(102,126,234,0.3);">
+                        {{ job.company|slice:":1"|upper }}
+                    </div>
+                    <div>
+                        <h2 style="font-weight: 800; margin-bottom: 8px;">{{ job.title }}</h2>
+                        <div style="font-size: 18px; color: var(--accent-1); font-weight: 600;">{{ job.company }}</div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-5">
+                    <div class="col-md-4">
+                        <div style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 16px; border: 1px solid var(--border-subtle);">
+                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 10px;">Location</div>
+                            <div style="font-weight: 700;"><i class="fas fa-location-dot text-danger me-2"></i> {{ job.location }}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 16px; border: 1px solid var(--border-subtle);">
+                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 10px;">Experience</div>
+                            <div style="font-weight: 700;"><i class="fas fa-briefcase text-primary me-2"></i> {{ job.experience_required }} Years</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div style="background: rgba(255,255,255,0.03); padding: 20px; border-radius: 16px; border: 1px solid var(--border-subtle);">
+                            <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 10px;">Posted</div>
+                            <div style="font-weight: 700;"><i class="fas fa-calendar text-success me-2"></i> {{ job.created_at|date:"M d, Y" }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <h5 style="font-weight: 800; margin-bottom: 20px;">Role Description</h5>
+                    <div style="color: var(--text-secondary); line-height: 1.8; font-size: 15px;">
+                        {{ job.description|linebreaks }}
+                    </div>
+                </div>
+
+                <div class="mb-5">
+                    <h5 style="font-weight: 800; margin-bottom: 20px;">Required Skills</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for skill in job.skills_list %}
+                            <span class="badge-accent" style="padding: 10px 20px; font-size: 13px;">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <hr style="border-color: var(--border-subtle); margin: 40px 0;">
+
+                {% if has_applied %}
+                    <div class="alert alert-success d-flex align-items-center gap-3 p-4" style="background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.2); border-radius: 16px;">
+                        <i class="fas fa-check-circle" style="font-size: 24px;"></i>
+                        <div>
+                            <div style="font-weight: 700;">Application Submitted</div>
+                            <div style="font-size: 13px; opacity: 0.8;">You have already applied for this position. We will notify you of any updates.</div>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'apply_job' job.id %}" class="btn-accent w-100 p-4" style="font-size: 18px; font-weight: 800; border-radius: 16px;">
+                        Apply for this position <i class="fas fa-paper-plane ms-2"></i>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- RIGHT: Company Info -->
+        <div class="col-lg-4">
+            <div class="glass-card mb-4 p-4">
+                <h5 style="font-weight: 800; margin-bottom: 20px;">About the Company</h5>
+                <div class="mb-4">
+                    <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Organization</div>
+                    <div style="font-weight: 700; font-size: 16px;">{{ job.company }}</div>
+                </div>
+                <div class="mb-4">
+                    <div style="font-size: 12px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px;">Recruiter</div>
+                    <div class="d-flex align-items-center gap-2">
+                        <div style="width: 24px; height: 24px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px;">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <span style="font-weight: 600;">{{ job.recruiter.username }}</span>
+                    </div>
+                </div>
+                <div class="p-3" style="background: rgba(102, 126, 234, 0.05); border-radius: 12px; border: 1px solid rgba(102, 126, 234, 0.1);">
+                    <div style="font-size: 12px; color: var(--accent-1); font-weight: 700; margin-bottom: 8px;"><i class="fas fa-shield-halved me-1"></i> Verified Employer</div>
+                    <p style="font-size: 12px; color: var(--text-muted); margin: 0;">This recruiter has been verified by the CareerBridge platform for quality and reliability.</p>
+                </div>
+            </div>
+
+            <!-- Match Card -->
+            <div class="glass-card p-4" style="background: linear-gradient(rgba(102, 126, 234, 0.05), rgba(167, 139, 250, 0.05));">
+                <h5 style="font-weight: 800; margin-bottom: 20px;">AI Match Analysis</h5>
+                
+                {% if has_resume %}
+                    <div class="text-center mb-4">
+                        <div style="font-size: 48px; font-weight: 900; color: {% if preview_score >= 75 %}var(--success){% elif preview_score >= 50 %}var(--warning){% else %}var(--danger){% endif %}; line-height: 1;">
+                            {{ preview_score|floatformat:0 }}%
+                        </div>
+                        <div style="font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 8px;">Compatibility Score</div>
+                    </div>
+
+                    {% if missing_skills %}
+                        <div class="mb-2" style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">MISSING SKILLS:</div>
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            {% for skill in missing_skills %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25" style="font-size: 10px; padding: 4px 8px;">{{ skill }}</span>
+                            {% endfor %}
+                        </div>
+                        <p style="font-size: 12px; color: var(--text-muted);">Consider updating your resume with these skills if you possess them to increase your score.</p>
+                    {% else %}
+                        <div class="alert alert-success py-2 px-3" style="font-size: 12px; background: rgba(52, 211, 153, 0.1); border-color: rgba(52, 211, 153, 0.2);">
+                            <i class="fas fa-sparkles me-2"></i> Perfect skill match!
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-cloud-arrow-up mb-3" style="font-size: 40px; color: var(--text-muted); opacity: 0.5;"></i>
+                        <h6 style="font-weight: 700;">No Resume Found</h6>
+                        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Upload a resume to see your match score for this job.</p>
+                        <a href="{% url 'upload' %}" class="btn-ghost btn-sm w-100">Upload Now</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

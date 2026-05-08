@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Shortlisted — ResumeAI{% endblock %}
+
+{% block content %}
+<div class="container">
+
+    <h1 class="page-title animate-in">
+        <i class="fas fa-star" style="color: var(--warning);"></i> Shortlisted Candidates
+    </h1>
+    <p class="page-subtitle animate-in">Your top picks, ready for the next step</p>
+
+    {% if resumes %}
+    <div class="row g-4">
+        {% for r in resumes %}
+        <div class="col-md-6 col-lg-4 animate-in animate-in-delay-{{ forloop.counter }}">
+            <div class="glass-card" style="height: 100%; border-left: 3px solid var(--warning);">
+                <div class="d-flex align-items-center gap-3 mb-3" style="gap: 12px;">
+                    <div style="
+                        width: 44px; height: 44px;
+                        background: var(--accent-gradient);
+                        border-radius: 12px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        font-weight: 700;
+                        color: #fff;
+                        font-size: 18px;
+                    ">{{ r.name|make_list|first|upper }}</div>
+                    <div>
+                        <h5 style="font-weight: 600; font-size: 16px; margin: 0;">{{ r.name }}</h5>
+                        <p style="color: var(--text-muted); font-size: 13px; margin: 0;">{{ r.email }}</p>
+                    </div>
+                </div>
+
+                <div style="color: var(--text-secondary); font-size: 13px; margin-bottom: 14px;">
+                    <i class="fas fa-code" style="color: var(--accent-1);"></i> {{ r.skills|default:"No skills listed" }}
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center" style="margin-bottom: 8px;">
+                    <span style="color: var(--text-muted); font-size: 12px;">Match Score</span>
+                    {% if r.score >= 70 %}
+                        <span style="font-weight: 600; color: var(--success);">{{ r.score }}%</span>
+                    {% elif r.score >= 40 %}
+                        <span style="font-weight: 600; color: var(--warning);">{{ r.score }}%</span>
+                    {% else %}
+                        <span style="font-weight: 600; color: var(--danger);">{{ r.score }}%</span>
+                    {% endif %}
+                </div>
+                <div class="progress" style="margin-bottom: 16px;">
+                    {% if r.score >= 70 %}
+                        <div class="progress-bar" data-width="{{ r.score }}%" style="background: linear-gradient(90deg, #34d399, #10b981);"></div>
+                    {% elif r.score >= 40 %}
+                        <div class="progress-bar" data-width="{{ r.score }}%" style="background: linear-gradient(90deg, #fbbf24, #f59e0b);"></div>
+                    {% else %}
+                        <div class="progress-bar" data-width="{{ r.score }}%" style="background: linear-gradient(90deg, #f87171, #ef4444);"></div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex gap-2">
+                    <a href="{% url 'download_report' r.id %}" class="btn-ghost" style="padding: 7px 14px; font-size: 12px;">
+                        <i class="fas fa-download"></i> Report
+                    </a>
+                    <a href="{% url 'shortlist' r.id %}" class="btn-ghost" style="padding: 7px 14px; font-size: 12px; border-color: var(--danger); color: var(--danger);">
+                        <i class="fas fa-xmark"></i> Remove
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass-card text-center animate-in" style="padding: 60px 20px;">
+        <i class="fas fa-star" style="font-size: 48px; color: var(--text-muted); margin-bottom: 16px;"></i>
+        <h4 style="color: var(--text-secondary);">No shortlisted candidates</h4>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Star candidates from the results page to add them here</p>
+        <a href="{% url 'results' %}" class="btn-accent">
+            <i class="fas fa-chart-column"></i> View Results
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        document.querySelectorAll('.progress-bar[data-width]').forEach(function(el) {
+            el.style.width = el.getAttribute('data-width');
+        });
+    });
+</script>
+{% endblock %}

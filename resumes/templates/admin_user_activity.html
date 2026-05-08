@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+
+{% block title %}User Activity — {{ managed_user.username }}{% endblock %}
+{% block page_title %}Activity Log: {{ managed_user.get_full_name|default:managed_user.username }}{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="d-flex align-items-center gap-3 mb-4">
+        <a href="{% url 'admin_dashboard' %}" class="btn-ghost">
+            <i class="fas fa-arrow-left me-2"></i> Back to Dashboard
+        </a>
+        <span class="badge {% if profile.role == 'recruiter' %}bg-purple{% else %}bg-blue{% endif %}">
+            {{ profile.get_role_display }}
+        </span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Profile Summary -->
+        <div class="col-lg-4">
+            <div class="glass-card">
+                <h5 style="font-weight: 700; margin-bottom: 20px;">Profile Overview</h5>
+                <div class="mb-3">
+                    <label class="text-muted small">Username</label>
+                    <div style="font-weight: 600;">{{ managed_user.username }}</div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Email</label>
+                    <div style="font-weight: 600;">{{ managed_user.email }}</div>
+                </div>
+                {% if profile.company_name %}
+                <div class="mb-3">
+                    <label class="text-muted small">Company</label>
+                    <div style="font-weight: 600;">{{ profile.company_name }}</div>
+                </div>
+                {% endif %}
+                <div class="mb-3">
+                    <label class="text-muted small">Date Joined</label>
+                    <div style="font-weight: 600;">{{ managed_user.date_joined|date:"F d, Y" }}</div>
+                </div>
+                <div class="mb-3">
+                    <label class="text-muted small">Streak</label>
+                    <div style="font-weight: 600;"><i class="fas fa-fire text-warning me-1"></i> {{ profile.streak_count }} Days</div>
+                </div>
+                
+                <hr style="border-color: rgba(255,255,255,0.1);">
+                
+                <a href="{% url 'admin_delete_user' managed_user.id %}" class="btn btn-danger w-100" onclick="return confirm('Delete this account permanently?')">
+                    Delete Account
+                </a>
+            </div>
+        </div>
+
+        <!-- Activity Lists -->
+        <div class="col-lg-8">
+            <!-- RECRUITER ACTIVITY -->
+            {% if profile.role == 'recruiter' %}
+            <div class="glass-card mb-4">
+                <h5 style="font-weight: 700; margin-bottom: 20px;">Job Postings</h5>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Title</th>
+                                <th>Posted</th>
+                                <th>Applicants</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in job_postings %}
+                            <tr>
+                                <td style="font-weight: 600;">{{ job.title }}</td>
+                                <td style="font-size: 12px;">{{ job.created_at|date:"M d" }}</td>
+                                <td><span class="badge bg-primary">{{ job.applicant_count }}</span></td>
+                                <td>
+                                    <a href="{% url 'admin_delete_job' job.id %}" class="btn-ghost text-danger" onclick="return confirm('Remove this job?')">
+                                        <i class="fas fa-trash-can"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">No jobs posted yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- CANDIDATE ACTIVITY -->
+            {% if profile.role == 'candidate' %}
+            <div class="glass-card mb-4">
+                <h5 style="font-weight: 700; margin-bottom: 20px;">Uploaded Resumes</h5>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Resume Name</th>
+                                <th>Score</th>
+                                <th>Uploaded</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for resume in resumes %}
+                            <tr>
+                                <td style="font-weight: 600;">{{ resume.name }}</td>
+                                <td><span class="badge bg-success">{{ resume.score }}%</span></td>
+                                <td style="font-size: 12px;">{{ resume.uploaded_at|date:"M d" }}</td>
+                                <td>
+                                    <a href="{% url 'admin_delete_resume' resume.id %}" class="btn-ghost text-danger" onclick="return confirm('Remove this resume?')">
+                                        <i class="fas fa-trash-can"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">No resumes uploaded yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="glass-card mb-4">
+                <h5 style="font-weight: 700; margin-bottom: 20px;">Job Applications</h5>
+                <div class="table-responsive">
+                    <table class="table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Job</th>
+                                <th>Match</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                            <tr>
+                                <td style="font-weight: 600;">{{ app.job.title }}</td>
+                                <td><strong>{{ app.match_score|floatformat:0 }}%</strong></td>
+                                <td><span class="badge bg-primary">{{ app.get_status_display }}</span></td>
+                                <td>
+                                    <a href="{% url 'admin_delete_application' app.id %}" class="btn-ghost text-danger" onclick="return confirm('Cancel this application?')">
+                                        <i class="fas fa-trash-can"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="4" class="text-center text-muted py-4">No applications submitted yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Other Activity (Hackathons/Courses) -->
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="glass-card">
+                        <h6 style="font-weight: 700; margin-bottom: 15px;">Competitions/Courses</h6>
+                        <ul class="list-unstyled mb-0" style="font-size: 13px;">
+                            {% if profile.role == 'recruiter' %}
+                                {% for comp in created_competitions %}
+                                <li class="mb-2 d-flex justify-content-between align-items-center">
+                                    <span>{{ comp.title }}</span>
+                                    <span class="badge bg-info">Hackathon</span>
+                                </li>
+                                {% endfor %}
+                                {% for course in created_courses %}
+                                <li class="mb-2 d-flex justify-content-between align-items-center">
+                                    <span>{{ course.title }}</span>
+                                    <span class="badge bg-warning">Course</span>
+                                </li>
+                                {% endfor %}
+                            {% else %}
+                                <li class="text-muted">Joined {{ managed_user.joined_competitions.count }} competitions</li>
+                                <li class="text-muted">Enrolled in {{ managed_user.enrolled_courses.count }} courses</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

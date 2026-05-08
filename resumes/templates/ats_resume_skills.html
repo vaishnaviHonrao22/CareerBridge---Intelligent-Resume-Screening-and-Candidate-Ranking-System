@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: 'Helvetica', 'Arial', sans-serif; background-color: #1a1a2e; color: #e2e8f0; line-height: 1.4; margin: 40px; }
+        .header { border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px; }
+        .name { font-size: 24px; font-weight: bold; color: #ffffff; }
+        .contact { font-size: 11px; color: #94a3b8; }
+        .section-title { font-size: 13px; font-weight: bold; text-transform: uppercase; background: #0f172a; padding: 3px 6px; margin-top: 15px; margin-bottom: 8px; border-left: 3px solid #38bdf8; color: #38bdf8; }
+        .summary { font-size: 11px; margin-bottom: 10px; color: #cbd5e1; }
+        .skills-list { font-size: 12px; font-weight: bold; column-count: 2; color: #e2e8f0; }
+        ul { padding-left: 18px; margin: 0; color: #cbd5e1; }
+        li { font-size: 11px; margin-bottom: 3px; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="name">{{ name }}</div>
+        <div class="contact">{{ email }} | {{ phone|default:"Contact not provided" }}</div>
+    </div>
+
+    <div class="section-title">Technical Skills & Expertise</div>
+    <div style="font-size: 12px; font-weight: 700; margin-bottom: 10px;">
+        {% for skill in skills %}{{ skill|title }}{% if not forloop.last %} • {% endif %}{% endfor %}
+    </div>
+
+    <div class="section-title">Professional Summary</div>
+    <div class="summary">{{ summary }}</div>
+
+    <div class="section-title">Core Projects</div>
+    <ul>
+        {% for proj in projects %}
+            <li>
+                <strong>{{ proj.title }}</strong>: {{ proj.description }}
+                {% if proj.tech %} [{{ proj.tech }}]{% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+
+    <div class="section-title">Relevant Experience</div>
+    <ul>
+        {% for bullet in experience_bullets|slice:":4" %}
+            <li>{{ bullet }}</li>
+        {% endfor %}
+    </ul>
+
+    <div class="section-title">Education & Training</div>
+    <div style="font-size: 11px;">
+        <strong>{{ edu_details.degree }}</strong> | {{ edu_details.university }}<br>
+        Class of {{ edu_details.year }} {% if edu_details.cgpa %}| CGPA: {{ edu_details.cgpa }}{% endif %}
+    </div>
+
+    {% if certifications %}
+    <div class="section-title">Certifications</div>
+    <div style="font-size: 11px;">
+        {% for cert in certifications %}{{ cert }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    </div>
+    {% endif %}
+</body>
+</html>

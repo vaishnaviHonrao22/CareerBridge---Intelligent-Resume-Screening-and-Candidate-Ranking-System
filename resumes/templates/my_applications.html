@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}CareerBridge — {{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="glass-card">
+        <div class="table-responsive">
+            <table class="table table-borderless" style="color: var(--text-primary);">
+                <thead style="border-bottom: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 12px; text-transform: uppercase;">
+                    <tr>
+                        <th class="pb-3">Job Role</th>
+                        <th class="pb-3">Company</th>
+                        <th class="pb-3">Applied On</th>
+                        <th class="pb-3 text-center">Match Score</th>
+                        <th class="pb-3 text-end">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.02); transition: all 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.02)'" onmouseout="this.style.background='transparent'">
+                        <td class="py-4">
+                            <div style="font-weight: 700; font-size: 15px;">{{ app.job.title }}</div>
+                            <div style="font-size: 12px; color: var(--text-muted);"><i class="fas fa-location-dot me-1"></i> {{ app.job.location }}</div>
+                        </td>
+                        <td class="py-4" style="color: var(--text-secondary);">
+                            <div class="d-flex align-items-center gap-2">
+                                <div style="width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px; color: var(--accent-1);">
+                                    {{ app.job.company|slice:":1" }}
+                                </div>
+                                {{ app.job.company }}
+                            </div>
+                        </td>
+                        <td class="py-4" style="color: var(--text-muted); font-size: 13px;">{{ app.applied_at|date:"M d, Y" }}</td>
+                        <td class="py-4 text-center">
+                            <div style="font-weight: 800; font-size: 16px; color: {% if app.match_score >= 75 %}var(--success){% elif app.match_score >= 50 %}var(--warning){% else %}var(--danger){% endif %};">
+                                {{ app.match_score|floatformat:0 }}%
+                            </div>
+                            <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">AI Match</div>
+                        </td>
+                        <td class="py-4 text-end">
+                            <span class="badge p-2 px-3" style="
+                                border-radius: 10px; font-weight: 600; font-size: 11px;
+                                {% if app.status == 'applied' %}background: rgba(102, 126, 234, 0.1); color: var(--accent-1); border: 1px solid rgba(102, 126, 234, 0.2);
+                                {% elif app.status == 'shortlisted' %}background: rgba(251, 191, 36, 0.1); color: var(--warning); border: 1px solid rgba(251, 191, 36, 0.2);
+                                {% elif app.status == 'hired' %}background: rgba(52, 211, 153, 0.1); color: var(--success); border: 1px solid rgba(52, 211, 153, 0.2);
+                                {% else %}background: rgba(248, 113, 113, 0.1); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.2);{% endif %}
+                            ">{{ app.get_status_display }}</span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" class="text-center py-5">
+                            <div style="opacity: 0.5; margin-bottom: 16px;">
+                                <i class="fas fa-folder-open" style="font-size: 48px;"></i>
+                            </div>
+                            <h5 style="color: var(--text-secondary);">No applications found</h5>
+                            <p style="color: var(--text-muted); font-size: 14px;">Start applying for jobs to see them here.</p>
+                            <a href="{% url 'available_jobs' %}" class="btn-accent mt-3 d-inline-block" style="text-decoration: none;">Browse Available Jobs</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

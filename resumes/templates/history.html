@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}Resume History — CareerBridge{% endblock %}
+{% block page_title %}Resume History{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <p style="color: var(--text-secondary); margin: 0;">Complete archive of your resume uploads and AI analysis results.</p>
+        <a href="{% url 'upload' %}" class="btn-accent" style="text-decoration: none;">
+            <i class="fas fa-plus me-2"></i> New Analysis
+        </a>
+    </div>
+
+    <div class="glass-card animate-in-delay-1">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Resume Name</th>
+                        <th>Target Role</th>
+                        <th>AI Match Score</th>
+                        <th>Status</th>
+                        <th>Date Uploaded</th>
+                        <th class="text-end">Report</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in resumes %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-3">
+                                <div style="width: 38px; height: 38px; background: rgba(102, 126, 234, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--accent-1);">
+                                    <i class="fas fa-file-pdf"></i>
+                                </div>
+                                <div style="font-weight: 600;">{{ r.resume_file.name|slice:"8:"|truncatechars:30 }}</div>
+                            </div>
+                        </td>
+                        <td style="color: var(--text-secondary); font-size: 13px;">{{ r.target_role|default:"General Analysis" }}</td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="progress" style="width: 60px; height: 6px;">
+                                    <div class="progress-bar" style="width: {{ r.score }}%;"></div>
+                                </div>
+                                <span style="font-weight: 700; color: {% if r.score >= 70 %}var(--success){% elif r.score >= 40 %}var(--warning){% else %}var(--danger){% endif %};">
+                                    {{ r.score|floatformat:0 }}%
+                                </span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if r.is_shortlisted %}
+                                <span class="badge-success"><i class="fas fa-star me-1"></i> Shortlisted</span>
+                            {% else %}
+                                <span class="badge-accent">Reviewed</span>
+                            {% endif %}
+                        </td>
+                        <td style="color: var(--text-muted); font-size: 13px;">
+                            {{ r.uploaded_at|date:"d M, Y" }}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'download_report' r.id %}" class="btn-ghost" style="padding: 6px 12px; font-size: 12px; text-decoration: none;">
+                                <i class="fas fa-download me-1"></i> PDF
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div style="font-size: 40px; color: var(--text-muted); margin-bottom: 20px;"><i class="fas fa-folder-open"></i></div>
+                            <p style="color: var(--text-secondary);">Your history is empty. Start by uploading a resume.</p>
+                            <a href="{% url 'upload' %}" class="btn-accent mt-3" style="text-decoration: none; display: inline-block;">Upload Now</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

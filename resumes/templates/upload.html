@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Resume — CareerBridge{% endblock %}
+{% block page_title %}Analyze Resume{% endblock %}
+
+{% block content %}
+<div class="animate-in" style="max-width: 600px; margin: 0 auto;">
+    <div class="text-center mb-5">
+        <div class="stat-icon" style="width: 64px; height: 64px; background: rgba(102, 126, 234, 0.1); color: var(--accent-1); font-size: 28px; margin: 0 auto 16px;">
+            <i class="fas fa-cloud-arrow-up"></i>
+        </div>
+        <h4 style="font-weight: 800; margin-bottom: 8px;">Upload & Analyze</h4>
+        <p style="color: var(--text-secondary); font-size: 14px;">Our AI will extract skills and score the resume against your target role.</p>
+    </div>
+
+    <div class="glass-card animate-in-delay-1">
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="form-label">Target Role / Position</label>
+                <div class="input-group" style="position: relative;">
+                    <i class="fas fa-briefcase" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                    <input type="text" name="target_role" class="form-control" placeholder="e.g. Senior Python Developer" style="padding-left: 44px;" required>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label">Resume File (PDF or DOCX)</label>
+                <div id="dropZone" style="border: 2px dashed var(--border-subtle); border-radius: 16px; padding: 48px 24px; text-align: center; cursor: pointer; transition: all 0.3s; background: rgba(255,255,255,0.02); position: relative;">
+                    <i class="fas fa-file-pdf" style="font-size: 40px; color: var(--accent-1); margin-bottom: 16px; display: block;"></i>
+                    <p style="color: var(--text-secondary); margin-bottom: 4px; font-size: 14px;" id="dropText">
+                        Drag & drop or <span style="color: var(--accent-1); font-weight: 700;">browse</span>
+                    </p>
+                    <p style="color: var(--text-muted); font-size: 11px; margin: 0;">Supports PDF and DOCX files up to 10MB</p>
+                    <input type="file" name="resume" id="resumeFile" accept=".pdf,.docx" required style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer;">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-accent w-100 py-3">
+                <i class="fas fa-wand-magic-sparkles me-2"></i> Start AI Analysis
+            </button>
+        </form>
+    </div>
+
+    <div class="mt-4 text-center animate-in-delay-2">
+        <a href="{% url 'history' %}" class="btn-ghost" style="font-size: 13px; text-decoration: none;">
+            <i class="fas fa-clock-rotate-left me-2"></i> View Previous Uploads
+        </a>
+    </div>
+</div>
+
+<script>
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('resumeFile');
+    const dropText = document.getElementById('dropText');
+
+    fileInput.addEventListener('change', function() {
+        if (this.files.length) {
+            dropText.innerHTML = '<i class="fas fa-check-circle text-success me-2"></i><strong>' + this.files[0].name + '</strong>';
+            dropZone.style.borderColor = 'var(--success)';
+            dropZone.style.background = 'rgba(52, 211, 153, 0.05)';
+        }
+    });
+
+    ['dragover', 'dragleave', 'drop'].forEach(evt => {
+        dropZone.addEventListener(evt, e => {
+            e.preventDefault();
+            if (evt === 'dragover') {
+                dropZone.style.borderColor = 'var(--accent-1)';
+                dropZone.style.background = 'rgba(102, 126, 234, 0.08)';
+            } else if (evt === 'dragleave') {
+                dropZone.style.borderColor = 'var(--border-subtle)';
+                dropZone.style.background = 'rgba(255,255,255,0.02)';
+            }
+        });
+    });
+</script>
+{% endblock %}

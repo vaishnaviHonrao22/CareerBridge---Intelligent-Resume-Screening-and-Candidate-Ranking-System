@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block title %}CareerBridge — Hackathons{% endblock %}
+{% block page_title %}Upcoming Hackathons{% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <p style="color: var(--text-secondary); margin: 0;">Build your portfolio and learn new skills by participating in these upcoming competitions.</p>
+        {% if is_recruiter %}
+            <a href="{% url 'add_hackathon' %}" class="btn-accent"><i class="fas fa-plus me-2"></i>Post Hackathon</a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        {% for hack in hackathons %}
+        <div class="col-md-6 col-xl-4 animate-in-delay-1">
+            <div class="glass-card h-100 d-flex flex-column" style="border-left: 4px solid var(--warning);">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h5 style="font-weight: 700; margin: 0;">{{ hack.title }}</h5>
+                    <div style="background: rgba(251, 191, 36, 0.1); color: var(--warning); padding: 6px 10px; border-radius: 8px; font-weight: 700; font-size: 12px; text-align: center;">
+                        <i class="fas fa-calendar-day mb-1 d-block"></i>
+                        {{ hack.deadline|date:"M d" }}
+                    </div>
+                </div>
+                
+                <p style="color: var(--text-muted); font-size: 13px; flex-grow: 1;">{{ hack.description|truncatewords:20 }}</p>
+
+                <div class="mt-auto">
+                    <a href="{{ hack.link }}" target="_blank" class="btn-accent w-100 text-center text-decoration-none" style="font-size: 13px;">
+                        Visit Website <i class="fas fa-external-link-alt ms-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="glass-card text-center py-5">
+                <i class="fas fa-trophy mb-3" style="font-size: 40px; color: var(--text-muted);"></i>
+                <h5 style="color: var(--text-secondary);">No upcoming hackathons</h5>
+                <p style="color: var(--text-muted); font-size: 14px;">Check back later for new competitions to join.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

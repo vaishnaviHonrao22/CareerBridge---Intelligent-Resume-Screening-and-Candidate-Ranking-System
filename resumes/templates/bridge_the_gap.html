@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}CareerBridge — Bridge the Gap{% endblock %}
+{% block page_title %}Bridge the Gap (Courses){% endblock %}
+
+{% block content %}
+<div class="animate-in">
+    {% if not is_recruiter %}
+    <!-- Daily Learning Streak Card -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="glass-card d-flex align-items-center justify-content-between" style="background: linear-gradient(rgba(251, 191, 36, 0.05), rgba(16, 185, 129, 0.05)); border: 1px solid rgba(251, 191, 36, 0.2);">
+                <div class="d-flex align-items-center gap-3">
+                    <div style="width: 50px; height: 50px; border-radius: 12px; background: rgba(251, 191, 36, 0.1); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-fire text-warning" style="font-size: 24px;"></i>
+                    </div>
+                    <div>
+                        <h5 style="font-weight: 800; margin-bottom: 2px;">Daily Learning Streak</h5>
+                        <p style="color: var(--text-muted); margin: 0; font-size: 13px;">You've learned for {{ user.profile.streak_count }} day{{ user.profile.streak_count|pluralize }} in a row!</p>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <div style="font-size: 24px; font-weight: 900; color: var(--warning);">{{ user.profile.streak_count }}</div>
+                    <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted);">Current Streak</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <p style="color: var(--text-secondary); margin: 0;">
+            {% if is_recruiter %}
+                Manage the upskilling courses you've posted for candidates.
+            {% else %}
+                Based on your Dream Job gap analysis, these courses will help you acquire the missing skills.
+            {% endif %}
+        </p>
+        {% if is_recruiter %}
+            <a href="{% url 'add_course' %}" class="btn-accent"><i class="fas fa-plus me-2"></i>Post Course</a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        {% for course in relevant_courses %}
+        <div class="col-md-6 col-xl-4 animate-in-delay-1">
+            <div class="glass-card h-100 d-flex flex-column" style="position: relative; overflow: hidden;">
+                <!-- Decorative background -->
+                <div style="position: absolute; right: -20px; top: -20px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(102,126,234,0.1) 0%, transparent 70%); border-radius: 50%;"></div>
+                
+                <span class="badge bg-danger mb-3" style="width: fit-content; font-size: 10px; text-transform: uppercase;">Builds: {{ course.related_skill }}</span>
+                <h5 style="font-weight: 700; margin-bottom: 12px;">{{ course.title }}</h5>
+                <div style="font-size: 13px; color: var(--text-muted); margin-bottom: 24px;">
+                    <i class="fas fa-video me-2"></i> Platform: {{ course.platform }}
+                </div>
+                
+                <div class="mt-auto">
+                    <a href="{{ course.link }}" target="_blank" class="btn-accent w-100 text-center text-decoration-none" style="font-size: 13px;">
+                        View Course <i class="fas fa-external-link-alt ms-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+            <div class="glass-card text-center py-5">
+                <i class="fas fa-graduation-cap mb-3" style="font-size: 40px; color: var(--text-muted);"></i>
+                <h5 style="color: var(--text-secondary);">No courses recommended right now</h5>
+                <p style="color: var(--text-muted); font-size: 14px;">Set a Dream Job role to see personalized course recommendations.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
